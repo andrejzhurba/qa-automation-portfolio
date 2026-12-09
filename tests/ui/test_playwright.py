@@ -73,12 +73,11 @@ def test_duplicate_agent_reports_conflict_and_keeps_original(page):
     add_agent = page.get_by_role("button", name="Add agent", exact=True)
     add_agent.click()
     expect(page.locator("#agents")).to_have_text("agent-a: available")
+    original_state = page.request.get("/api/state").json()
     with page.expect_response("**/api/agents") as response:
         add_agent.click()
     assert response.value.status == 409
     expect(page.get_by_role("status")).to_have_text("Agent already exists")
     expect(page.locator("#agents .agent")).to_have_count(1)
-    assert page.request.get("/api/state").json()["agents"] == [
-        {"id": "agent-a", "state": "available"}
-    ]
+    assert page.request.get("/api/state").json() == original_state
     expect(add_agent).to_be_enabled()
