@@ -32,6 +32,10 @@ python3 -m pytest --junitxml=reports/api.xml
 
 ## Selenium
 
-Подготовлен `tests/ui/test_call_lifecycle.py`: добавление оператора, входящий звонок, ответ, завершение и сверка UI с API. Этот тест не запускался: в окружении проверки отсутствует пакет Selenium. Сценарий проверен через браузер, но это не заменяет запуск самого Selenium-теста.
+`tests/ui/test_call_lifecycle.py` проверяет добавление оператора, входящий звонок, ответ, завершение и сверку UI с API. Тест выполнен в GitHub Actions с Chrome на Ubuntu.
+
+Общий запуск API, SQL и Selenium завершился успешно: **40 tests, 0 failures, 0 errors, 0 skipped**. Время pytest — 26.516 секунды. [Запуск 9 декабря 2026 года](https://github.com/andrejzhurba/qa-automation-portfolio/actions/runs/48407196941).
+
+JUnit-отчёт и снимок интерфейса `selenium-ui.png` сохранены в артефакте `test-results` этого запуска.
 
 Инструкция для запуска Selenium находится в README. Для него необходимы установленные зависимости и Chrome/Chromium с подходящим драйвером.
