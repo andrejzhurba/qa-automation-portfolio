@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Telephony QA portfolio</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <h1>Telephony QA portfolio</h1>
+    <p>Local simulator · FIFO waiting queue · one live call per agent · safe retries</p>
+
+    <section>
+      <h2>Agents</h2>
+      <label for="agent-id">Agent ID</label>
+      <input id="agent-id" value="agent-a" maxlength="40">
+      <button id="add-agent" type="button">Add agent</button>
+      <div id="agents" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>Incoming calls</h2>
+      <label for="caller">Caller</label>
+      <input id="caller" value="+12025550101" maxlength="16">
+      <button id="enqueue-call" type="button">Simulate incoming call</button>
+      <p id="message" role="status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table id="calls">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Caller</th>
+              <th>Status</th>
+              <th>Agent</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Practice project. No real calls are placed. All data stays in this local demo.</footer>
+  </body>
+</html>
