@@ -4,7 +4,7 @@
 
 ## Что проверяется
 
-Python и pytest; HTTP API через requests; состояние SQLite после бизнес-операций; очередь FIFO; распределение на свободных операторов; защита от повторных запросов и одновременного назначения двух звонков одному оператору. Отдельно подготовлен UI-тест на Selenium.
+Python и pytest; HTTP API через requests; состояние SQLite после бизнес-операций; очередь FIFO; распределение на свободных операторов; защита от повторных запросов и одновременного назначения двух звонков одному оператору. UI-сценарии на Selenium и Playwright проверяют переходы состояний, сообщения об ошибках и соответствие интерфейса API.
 
 Пример в `examples/banking` проверяет сверку счетов, платежей и проводок: дубликаты, валюты, переплату, отсутствующие ссылки, баланс дебета/кредита. Его тесты находятся в `tests/sql`.
 
@@ -28,8 +28,17 @@ python -m venv .venv
 Selenium-тест запускается отдельно и требует Chrome/Chromium и совместимого драйвера (Selenium Manager может подобрать его):
 
 ```bash
-.venv/bin/python -m pytest tests/ui --junitxml=reports/ui.xml
+.venv/bin/python -m pytest tests/ui/test_call_lifecycle.py --junitxml=reports/selenium.xml
 ```
+
+Для Playwright установить Chromium и выполнить три браузерных сценария:
+
+```bash
+.venv/bin/python -m playwright install chromium
+.venv/bin/python -m pytest tests/ui/test_playwright.py --junitxml=reports/playwright.xml
+```
+
+Playwright проверяет FIFO и повторное завершение звонка, некорректный номер и конфликт при повторном добавлении оператора. Снимки состояния сохраняются в `reports/`. Общий запуск всех тестов и установка браузеров описаны в `.github/workflows/tests.yml`.
 
 Сервис привязан к localhost. SQLite-файл демонстрации хранится в `data/demo.sqlite3`; каждый автотест использует отдельную временную базу и случайный свободный порт.
 
