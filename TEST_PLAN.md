@@ -1,24 +1,24 @@
-# План проверки
+# Test plan
 
-Риски, по которым выбраны сценарии: потеря звонка, нарушение порядка очереди, двойное назначение оператора, повреждение состояния из-за повторного запроса и расхождение UI с API/SQL.
+The risks that drove scenario selection: a lost call, broken queue order, double assignment of an agent, state corruption caused by a repeated request, and UI divergence from the API/SQL.
 
-| Сценарий | Ожидаемый результат | Проверка |
+| Scenario | Expected result | Coverage |
 | --- | --- | --- |
-| Нет свободных операторов | Звонок ожидает без назначенного оператора | API |
-| Оператор добавлен при ожидающем звонке | Старейший звонок становится ringing | API |
-| Обычный жизненный цикл | ringing → active → ended; оператор снова available | API + SQL + UI |
-| Два ожидающих звонка | После освобождения оператора назначается более ранний | API |
-| Отмена ожидающего звонка | Он не попадает на оператора, текущий звонок не затронут | API |
-| Повтор завершения старого звонка | Новый звонок остаётся на занятом операторе | API |
-| Повтор входящего запроса с тем же ключом | Один ID звонка и одна запись | API |
-| Другой caller с прежним ключом | 409, новые записи не создаются | API |
-| Два конкурентных запроса и один оператор | Один ringing, один queued; в SQL не более одного живого звонка на оператора | API + SQL |
-| Два свободных оператора | Последовательное распределение по round-robin | API |
-| Некорректный caller / JSON / Content-Type / размер тела | 400 / 415 / 413 без созданного звонка | API |
-| Ответ на queued или ended | 409 без изменения состояния | API |
-| Повтор ответа на active | Состояние active сохраняется | API |
-| Неизвестный звонок / дублирующийся оператор | 404 / 409 | API |
+| No available agents | The call waits with no assigned agent | API |
+| Agent added while a call is waiting | The oldest call becomes ringing | API |
+| Regular lifecycle | ringing → active → ended; the agent is available again | API + SQL + UI |
+| Two waiting calls | After the agent is released, the earlier call is assigned | API |
+| Cancelling a waiting call | It is not routed to an agent; the current call is unaffected | API |
+| Repeated end of the old call | The new call stays on the busy agent | API |
+| Repeated incoming request with the same key | One call ID and one record | API |
+| Different caller with the previous key | 409, no new records created | API |
+| Two concurrent requests and one agent | One ringing, one queued; in SQL at most one live call per agent | API + SQL |
+| Two available agents | Sequential round-robin distribution | API |
+| Invalid caller / JSON / Content-Type / body size | 400 / 415 / 413 with no call created | API |
+| Answering a queued or ended call | 409 with no state change | API |
+| Repeated answer on active | The active state is preserved | API |
+| Unknown call / duplicate agent | 404 / 409 | API |
 
-Конкурентный тест проверяет результат двух параллельных HTTP-запросов в одном прогоне. Это не нагрузочное испытание и не доказательство отсутствия всех возможных гонок. В сервисе дополнительно есть транзакция SQLite и уникальный индекс для живых звонков оператора.
+The concurrency test checks the outcome of two parallel HTTP requests in a single run. This is not a load test and not proof that all possible races are absent. The service additionally has a SQLite transaction and a unique index for live agent calls.
 
-За пределами примера: реальное SIP/CSTA, звук, устройства, авторизация, несколько процессов сервиса, длительная нагрузка и восстановление после аварии. Публичный продукт или сеть работодателя не тестируются.
+Out of scope for this example: real SIP/CSTA, audio, devices, authorization, multiple service processes, sustained load, and disaster recovery. No public product or employer network is tested.

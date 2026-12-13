@@ -1,22 +1,22 @@
 # QA portfolio: API, UI and database checks
 
-Учебные примеры: локальный симулятор телефонной очереди с HTTP API и SQLite, а также SQL-аудит импортированных платежей. Реальные звонки и платежи не выполняются.
+Educational examples: a local call-queue simulator with an HTTP API and SQLite, plus a SQL audit of imported payments. No real calls or payments are made.
 
-## Что проверяется
+## What is tested
 
-Python и pytest; HTTP API через requests; состояние SQLite после бизнес-операций; очередь FIFO; распределение на свободных операторов; защита от повторных запросов и одновременного назначения двух звонков одному оператору. UI-сценарии на Selenium и Playwright проверяют переходы состояний, сообщения об ошибках и соответствие интерфейса API.
+Python and pytest; the HTTP API via requests; SQLite state after business operations; FIFO queueing; distribution to available agents; protection against duplicate requests and assigning two calls to one agent at the same time. UI scenarios in Selenium and Playwright verify state transitions, error messages, and UI consistency with the API.
 
-Пример в `examples/banking` проверяет сверку счетов, платежей и проводок: дубликаты, валюты, переплату, отсутствующие ссылки, баланс дебета/кредита. Его тесты находятся в `tests/sql`.
+The example in `examples/banking` checks reconciliation of invoices, payments, and ledger entries: duplicates, currencies, overpayments, missing references, and debit/credit balance. Its tests are in `tests/sql`.
 
-В `examples/desktop/TEST_PLAN.md` находится отдельный учебный план ручной проверки утилиты восстановления файлов: тестовые данные, контрольные суммы, права, ошибки носителей и шаблон дефекта.
+`examples/desktop/TEST_PLAN.md` contains a separate educational manual-test plan for a file recovery utility: test data, checksums, permissions, media errors, and a defect template.
 
-Главный сценарий: оператор принимает звонок, второй звонок ожидает, после завершения первого второй назначается тому же оператору. Повтор запроса завершения первого звонка не должен освободить оператора, который уже обслуживает второй.
+The main scenario: an agent answers a call, a second call waits, and after the first call ends the second one is assigned to the same agent. Retrying the end request for the first call must not free the agent who is already handling the second one.
 
-Тестируемый сервис включён в проект, поэтому примеры работают локально и не зависят от публичных API. Он моделирует очередь и состояния звонков; SIP, CSTA, аудио и реальные телефонные устройства не реализованы.
+The service under test is included in the project, so the examples run locally and do not depend on public APIs. It models the queue and call states; SIP, CSTA, audio, and real telephony devices are not implemented.
 
-## Запуск
+## Running
 
-Из папки проекта:
+From the project folder:
 
 ```bash
 python -m venv .venv
@@ -25,40 +25,40 @@ python -m venv .venv
 .venv/bin/python -m qa_portfolio --port 8000
 ```
 
-Открыть http://127.0.0.1:8000. Добавить `agent-a`, создать два звонка, ответить на первый и завершить его: второй станет `ringing`.
+Open http://127.0.0.1:8000. Add `agent-a`, create two calls, answer the first one and end it: the second call becomes `ringing`.
 
-Selenium-тест запускается отдельно и требует Chrome/Chromium и совместимого драйвера (Selenium Manager может подобрать его):
+The Selenium test runs separately and requires Chrome/Chromium and a compatible driver (Selenium Manager can pick one):
 
 ```bash
 .venv/bin/python -m pytest tests/ui/test_call_lifecycle.py --junitxml=reports/selenium.xml
 ```
 
-Для Playwright установить Chromium и выполнить три браузерных сценария:
+For Playwright, install Chromium and run the three browser scenarios:
 
 ```bash
 .venv/bin/python -m playwright install chromium
 .venv/bin/python -m pytest tests/ui/test_playwright.py --junitxml=reports/playwright.xml
 ```
 
-Playwright проверяет FIFO и повторное завершение звонка, некорректный номер и конфликт при повторном добавлении оператора. Снимки состояния сохраняются в `reports/`. Общий запуск всех тестов и установка браузеров описаны в `.github/workflows/tests.yml`.
+Playwright checks FIFO and repeated call ending, an invalid number, and the conflict when adding a duplicate operator. State snapshots are saved to `reports/`. The combined test run and browser installation are described in `.github/workflows/tests.yml`.
 
-Сервис привязан к localhost. SQLite-файл демонстрации хранится в `data/demo.sqlite3`; каждый автотест использует отдельную временную базу и случайный свободный порт.
+The service binds to localhost. The demo SQLite file is stored in `data/demo.sqlite3`; each automated test uses its own temporary database and a random free port.
 
-## Контракт API
+## API contract
 
-| Запрос | Результат |
+| Request | Result |
 | --- | --- |
 | `GET /api/health` | `200`, `{"status":"ok"}` |
-| `GET /api/state` | `200`, массивы `agents` и `calls` |
-| `POST /api/agents`, `{"id":"agent-a"}` | `201`; повтор ID — `409` |
-| `POST /api/calls`, `{"caller":"+12025550101"}`, заголовок `Idempotency-Key` | `201`; повтор того же запроса — `200` и тот же ID; другой caller с тем же ключом — `409` |
-| `POST /api/calls/{id}/answer`, `{}` | `200`: ringing → active; повтор active сохраняет состояние; queued/ended — `409` |
-| `POST /api/calls/{id}/end`, `{}` | `200`: → ended, освобождение оператора и назначение следующего звонка; повтор не изменяет остальные звонки |
+| `GET /api/state` | `200`, `agents` and `calls` arrays |
+| `POST /api/agents`, `{"id":"agent-a"}` | `201`; duplicate ID — `409` |
+| `POST /api/calls`, `{"caller":"+12025550101"}`, `Idempotency-Key` header | `201`; repeating the same request — `200` with the same ID; a different caller with the same key — `409` |
+| `POST /api/calls/{id}/answer`, `{}` | `200`: ringing → active; repeating answer on active keeps the state; queued/ended — `409` |
+| `POST /api/calls/{id}/end`, `{}` | `200`: → ended, releases the agent and assigns the next call; a repeat does not change other calls |
 
-Caller — 7–15 цифр с необязательным `+`; использованы искусственные номера. Некорректные данные — `400`, неверный Content-Type — `415`, тело больше 16 KiB — `413`, отсутствующий звонок — `404`.
+Caller — 7–15 digits with an optional `+`; artificial numbers are used. Invalid data — `400`, wrong Content-Type — `415`, body larger than 16 KiB — `413`, missing call — `404`.
 
-## Основные решения
+## Key design decisions
 
-Назначение звонка и смена состояния оператора выполняются в одной транзакции SQLite. Уникальный индекс запрещает два живых звонка на одного оператора. Очередь упорядочена по номеру записи, а повтор входящего запроса определяется по заголовку `Idempotency-Key`. Каждый тест получает отдельную базу данных; конкурентный сценарий запускает два HTTP-запроса через барьер синхронизации.
+Call assignment and the agent state change happen in a single SQLite transaction. A unique index forbids two live calls per agent. The queue is ordered by record number, and a repeated incoming request is detected by the `Idempotency-Key` header. Each test gets its own database; the concurrency scenario fires two HTTP requests through a synchronization barrier.
 
-Конкретный список сценариев и ограничения проверки находятся в `TEST_PLAN.md`; результаты запусков — в `VALIDATION.md`.
+The full list of scenarios and testing limitations is in `TEST_PLAN.md`; run results are in `VALIDATION.md`.

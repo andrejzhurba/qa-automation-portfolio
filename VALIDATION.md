@@ -1,45 +1,45 @@
-# Результаты проверки
+# Validation results
 
-Последний общий запуск API, SQL, Selenium и Playwright в GitHub Actions завершился успешно: **43 теста, без падений, ошибок и пропусков**. [Запуск](https://github.com/andrejzhurba/qa-automation-portfolio/actions/runs/48410390327). JUnit-отчёт и четыре снимка интерфейса находятся в артефакте `test-results`.
+The latest combined run of API, SQL, Selenium, and Playwright in GitHub Actions succeeded: **43 tests, no failures, errors, or skips**. [Run](https://github.com/andrejzhurba/qa-automation-portfolio/actions/runs/48410390327). The JUnit report and four UI screenshots are in the `test-results` artifact.
 
-Три Playwright-сценария проверяют FIFO и повторное завершение звонка, ошибочный номер и сохранение состояния после конфликта ID оператора. Первая проверка в CI выявила лишнее ограничение в ожидаемой структуре ответа: тест не учитывал поле `last_routed`. Проверка изменена на сравнение полного состояния до и после отклонённой операции; повторный общий запуск прошёл.
+The three Playwright scenarios check FIFO and repeated call ending, an invalid number, and state preservation after an agent ID conflict. The first CI run revealed an extra field in the expected response structure: the test did not account for the `last_routed` field. The check was changed to compare the full state before and after the rejected operation; the combined rerun passed.
 
-После добавления SQL-аудита платежей выполнен общий запуск:
+After the payment SQL audit was added, a combined run was performed:
 
 ```text
 python3 -m pytest --junitxml=reports/api-and-sql.xml
 39 passed in 13.44s
 ```
 
-26 проверок телефонного API и 13 проверок SQL-аудита прошли без падений и пропусков. SQL-тесты используют искусственные staging-данные и не подключаются к банковским системам.
+26 telephony API checks and 13 SQL audit checks passed with no failures or skips. The SQL tests use artificial staging data and do not connect to banking systems.
 
-Проверено 9 декабря 2026 года после разделения интерфейса на HTML, JavaScript и CSS.
+Verified on December 9, 2026 after splitting the UI into HTML, JavaScript, and CSS.
 
-## Автоматические проверки
+## Automated checks
 
-Окружение: Python 3.13.13, pytest 9.0.3, requests 2.34.1.
+Environment: Python 3.13.13, pytest 9.0.3, requests 2.34.1.
 
 ```text
 python3 -m pytest --junitxml=reports/api.xml
 26 passed in 13.27s
 ```
 
-26 проверок выполнено, ошибок, падений и пропусков нет. Отчёт: `reports/api.xml`.
+26 checks executed; no errors, failures, or skips. Report: `reports/api.xml`.
 
-Проверка импортов и форматирование Python выполнены через Ruff. Итоговая проверка `ruff check qa_portfolio tests` прошла без замечаний. Проверка синтаксиса `node --check qa_portfolio/static/app.js` прошла.
+Import checks and Python formatting were done with Ruff. The final `ruff check qa_portfolio tests` passed with no findings. The syntax check `node --check qa_portfolio/static/app.js` passed.
 
-## Проверка интерфейса
+## UI verification
 
-В браузере пройден сценарий: добавить оператора → создать первый звонок → создать второй звонок → ответить на первый → завершить первый. Второй звонок назначен освободившемуся оператору. После изменения структуры файлов страница перезагружена; ответ на второй звонок перевёл его в active.
+In the browser the following scenario passed: add an agent → create the first call → create the second call → answer the first → end the first. The second call was assigned to the released agent. After the file structure change the page was reloaded; answering the second call moved it to active.
 
-Снимок состояния после повторной проверки: `reports/ui-verified.jpg`.
+State snapshot after the rerun: `reports/ui-verified.jpg`.
 
 ## Selenium
 
-`tests/ui/test_call_lifecycle.py` проверяет добавление оператора, входящий звонок, ответ, завершение и сверку UI с API. Тест выполнен в GitHub Actions с Chrome на Ubuntu.
+`tests/ui/test_call_lifecycle.py` checks adding an agent, an incoming call, answering, ending, and UI-to-API reconciliation. The test ran in GitHub Actions with Chrome on Ubuntu.
 
-Общий запуск API, SQL и Selenium завершился успешно: **40 tests, 0 failures, 0 errors, 0 skipped**. Время pytest — 26.516 секунды. [Запуск 9 декабря 2026 года](https://github.com/andrejzhurba/qa-automation-portfolio/actions/runs/48407196941).
+The combined API, SQL, and Selenium run succeeded: **40 tests, 0 failures, 0 errors, 0 skipped**. Pytest time — 26.516 seconds. [Run of December 9, 2026](https://github.com/andrejzhurba/qa-automation-portfolio/actions/runs/48407196941).
 
-JUnit-отчёт и снимок интерфейса `selenium-ui.png` сохранены в артефакте `test-results` этого запуска.
+The JUnit report and the UI screenshot `selenium-ui.png` are saved in the `test-results` artifact of that run.
 
-Инструкция для запуска Selenium находится в README. Для него необходимы установленные зависимости и Chrome/Chromium с подходящим драйвером.
+Selenium run instructions are in the README. It requires installed dependencies and Chrome/Chromium with a suitable driver.

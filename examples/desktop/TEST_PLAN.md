@@ -1,37 +1,37 @@
-# Проверка утилиты восстановления файлов
+# File recovery utility test plan
 
-Учебный план ручного тестирования для desktop-продукта. Сценарии не выполнялись в Disk Drill; результаты здесь не заявлены. Перед запуском уточняются поддерживаемые файловые системы и гарантии продукта.
+An educational manual-testing plan for a desktop product. The scenarios were not executed in Disk Drill; no results are claimed here. Supported file systems and product guarantees are clarified before starting.
 
-## Подготовка
+## Preparation
 
-Использовать отдельную виртуальную машину и копию искусственного дискового образа. Для каждого исходного файла сохранить путь, размер и SHA-256. Набор: пустой файл, маленькие и большие файлы, Unicode-имена, вложенные каталоги, одинаковые имена в разных каталогах, текст, изображения и архивы. Восстановленные файлы сохранять на другой виртуальный носитель.
+Use a separate virtual machine and a copy of an artificial disk image. For each source file, record the path, size, and SHA-256. The set includes: an empty file, small and large files, Unicode names, nested directories, identical names in different directories, text, images, and archives. Save recovered files to a different virtual medium.
 
-Зафиксировать версию приложения и ОС, файловую систему, размер образа, права пользователя, свободное место, настройки сканирования и исходные хеши. Для каждой проверки восстанавливать исходное состояние лаборатории.
+Record the application and OS version, file system, image size, user permissions, free space, scan settings, and source hashes. For each check, restore the lab to its initial state.
 
-## Сценарии
+## Scenarios
 
-| Приоритет | Проверка | Ожидаемый результат |
+| Priority | Check | Expected result |
 | --- | --- | --- |
-| P0 | Сканирование образа с заранее известным набором файлов | Найденные объекты соответствуют поддерживаемым сценариям; неизвестные и частично восстановимые объекты явно отмечены. |
-| P0 | Восстановление полностью доступных файлов | Размер и SHA-256 совпадают с исходными; файл открывается профильным приложением. |
-| P0 | Выбор исходного носителя как места сохранения | Приложение предупреждает о риске перезаписи и действует согласно документированным ограничениям. |
-| P0 | Недостаточно места на целевом носителе | Понятная ошибка, уже восстановленные файлы не повреждены; нет ложного сообщения об успехе. |
-| P0 | Нет права чтения источника или записи результата | Запрос разрешения или явная ошибка; нет бесконечного ожидания и потери состояния. |
-| P1 | Отмена сканирования и повторный запуск | Процесс завершается корректно, ресурсы освобождены; следующий запуск работает. |
-| P1 | Недоступность источника во время сканирования | Обрабатываемая ошибка, приложение остаётся работоспособным; нет ложного завершения. |
-| P1 | Unicode, длинные пути и одинаковые имена | Имена сохраняются согласно ограничениям ОС; конфликты не приводят к тихой перезаписи. |
-| P1 | Повреждённый файл и частичное восстановление | Статус соответствует фактической пригодности результата; повреждённый файл не объявляется целым. |
-| P1 | Повторное восстановление в заполненный каталог | Явная политика конфликтов; выбранное действие выполняется последовательно. |
-| P2 | Разные масштабы образов и количества файлов | Замерены длительность, память и отзывчивость UI; сравнение с согласованными пределами. |
-| P2 | Исправление дефекта на новой сборке | Повтор исходных шагов и соседних сценариев; результат связан с конкретной версией сборки. |
+| P0 | Scanning an image with a known file set | Found objects match the supported scenarios; unknown and partially recoverable objects are clearly marked. |
+| P0 | Recovering fully accessible files | Size and SHA-256 match the originals; the file opens in its intended application. |
+| P0 | Selecting the source medium as the save location | The app warns about overwrite risk and behaves according to documented restrictions. |
+| P0 | Not enough space on the target medium | A clear error, already-recovered files are not corrupted; no false success message. |
+| P0 | No read permission on the source or write permission for the result | A permission prompt or an explicit error; no infinite wait and no lost state. |
+| P1 | Cancelling a scan and rerunning it | The process terminates cleanly and resources are released; the next run works. |
+| P1 | Source becomes unavailable during scanning | A handled error, the app stays functional; no false completion. |
+| P1 | Unicode, long paths, and identical names | Names are preserved according to OS limits; conflicts do not cause silent overwrite. |
+| P1 | Corrupted file and partial recovery | The status matches the actual usability of the result; a corrupted file is not declared intact. |
+| P1 | Re-recovering into a populated directory | An explicit conflict policy; the chosen action is applied consistently. |
+| P2 | Different image sizes and file counts | Duration, memory, and UI responsiveness are measured; compared against agreed limits. |
+| P2 | Verifying a defect fix on a new build | Repeat the original steps and neighboring scenarios; tie the result to a specific build version. |
 
-## Пример структуры дефекта
+## Example defect structure
 
-Заголовок: «При отказе в записи на целевой носитель UI сообщает об успешном восстановлении» — гипотетический дефект для демонстрации оформления.
+Title: "When the write to the target medium is denied, the UI reports a successful recovery" — a hypothetical defect to demonstrate formatting.
 
-- Окружение: точные версии ОС и приложения, файловая система, права, образ и его контрольная сумма.
-- Предусловия: на целевом носителе запрещена запись; источник содержит один проверяемый файл.
-- Шаги: открыть источник → выбрать файл → указать целевой каталог → выполнить восстановление.
-- Ожидается: сообщение об отсутствии права записи, без статуса успеха.
-- Фактически: заполняется только после воспроизведения; приложить журнал, снимок и состояние каталога.
-- После исправления: проверить запрет записи, доступный каталог, нехватку места и повторный запуск.
+- Environment: exact OS and application versions, file system, permissions, the image and its checksum.
+- Preconditions: writing to the target medium is denied; the source contains one verifiable file.
+- Steps: open the source → select the file → specify the target directory → run recovery.
+- Expected: a message about the missing write permission, with no success status.
+- Actual: filled in only after reproduction; attach the log, screenshot, and directory state.
+- After the fix: check the write denial, an available directory, insufficient space, and a rerun.
